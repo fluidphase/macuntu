@@ -50,7 +50,11 @@ set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive HOME=/root LC_ALL=C
 printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
 chmod +x /usr/sbin/policy-rc.d
-add-apt-repository -y universe || true
+printf '%s\n' \
+  'deb http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse' \
+  'deb http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse' \
+  'deb http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse' \
+  > /etc/apt/sources.list
 apt-get update
 sed -e 's/#.*//' /tmp/packages.txt | xargs -r apt-get install -y
 sed -e 's/#.*//' /tmp/remove.txt | xargs -r apt-get purge -y
