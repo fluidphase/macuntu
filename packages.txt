@@ -1,0 +1,17 @@
+# One package per line. Installed into the remix.
+# VirtualBox guest tools (resolution, clipboard)
+virtualbox-guest-utils
+virtualbox-guest-x11
+# Needed to build/apply the macOS look
+git
+sassc
+dconf-cli
+libglib2.0-dev-bin
+gtk2-engines-murrine
+gnome-tweaks
+gnome-shell-extensions
+fonts-inter
+x11-utils
+# Apps
+vlc
+gimp
