@@ -1,0 +1,49 @@
+name: Build Ubuntu remix
+
+on:
+  workflow_dispatch:
+    inputs:
+      remix_name:
+        description: "ISO name (no spaces)"
+        default: "MyRemix"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      REMIX_NAME: ${{ inputs.remix_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost /opt/hostedtoolcache
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools xorriso
+
+      - name: Build ISO
+        run: |
+          chmod +x build.sh customize.sh
+          ./build.sh
+
+      - name: Checksum and split (GitHub Releases limit is 2 GB per file)
+        run: |
+          cd out
+          sha256sum "$REMIX_NAME.iso" > SHA256SUM.txt
+          split -b 1900M -d "$REMIX_NAME.iso" "$REMIX_NAME.iso.part"
+          rm "$REMIX_NAME.iso"
+          ls -lh
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: remix-${{ github.run_number }}
+          name: ${{ env.REMIX_NAME }} build ${{ github.run_number }}
+          files: out/*
